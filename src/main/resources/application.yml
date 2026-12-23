@@ -1,0 +1,78 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: tomato-live
+
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/tomato_live?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&createDatabaseIfNotExist=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: ${DB_DRIVER:com.mysql.cj.jdbc.Driver}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:update}
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2000ms
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:tomato-live-default-dev-jwt-secret-key-change-in-production-min-256-bits}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+
+  payment:
+    webhook-secret: ${PAYMENT_WEBHOOK_SECRET:whsec_aiopen_r2_test}
+
+  geo:
+    mode: ${GEO_MODE:redis}
+    default-search-radius-km: ${DISPATCH_RADIUS_KM:5.0}
+    max-search-radius-km: ${DISPATCH_MAX_RADIUS_KM:20.0}
+    rider-offline-timeout-seconds: ${RIDER_OFFLINE_TIMEOUT_SECONDS:60}
+
+  dispatch:
+    offer-timeout-seconds: ${OFFER_TIMEOUT_SECONDS:30}
+    worker-threads: ${DISPATCH_WORKER_THREADS:4}
+    enable-batching: ${DISPATCH_ENABLE_BATCHING:true}
+    enable-surge-awareness: ${DISPATCH_ENABLE_SURGE_AWARENESS:true}
+
+  scheduler:
+    rider-offline-check-ms: ${RIDER_OFFLINE_CHECK_MS:5000}
+    offer-expiry-check-ms: ${OFFER_EXPIRY_CHECK_MS:2000}
+
+  tracking:
+    sse-timeout-ms: ${SSE_TIMEOUT_MS:120000}
+    heartbeat-interval-ms: ${SSE_HEARTBEAT_MS:5000}
+
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    requests-per-minute: ${RATE_LIMIT_RPM:600}
+
+  eval:
+    public-enabled: ${EVAL_PUBLIC_ENABLED:true}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
