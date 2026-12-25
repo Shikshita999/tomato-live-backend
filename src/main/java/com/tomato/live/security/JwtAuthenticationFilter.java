@@ -29,9 +29,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
         String header = request.getHeader(HttpHeaders.AUTHORIZATION);
+        String token = null;
         if (header != null && header.startsWith("Bearer ")) {
-            String token = header.substring(7).trim();
-            if (!token.isEmpty() && jwtTokenProvider.validateToken(token)) {
+            token = header.substring(7).trim();
+        } else if ("GET".equalsIgnoreCase(request.getMethod())
+                && request.getRequestURI().matches("^/api/orders/[^/]+/track$")) {
+            // Browser EventSource cannot attach Authorization headers directly
+            String queryToken = request.getParameter("token");
+            if (queryToken != null && !queryToken.isBlank()) {
+                token = queryToken.trim();
+            }
+        }
+
+        if (token != null && !token.isEmpty() && jwtTokenProvider.validateToken(token)) {
                 Claims claims = jwtTokenProvider.parseClaims(token);
                 String username = claims.getSubject();
                 String userId = claims.get("uid", String.class);
@@ -44,7 +54,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities());
                 authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authentication);
-            }
         }
         filterChain.doFilter(request, response);
     }

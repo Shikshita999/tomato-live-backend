@@ -1,6 +1,7 @@
 package com.tomato.live.controller;
 
 import com.tomato.live.dto.RiderDtos.*;
+import com.tomato.live.entity.Rider;
 import com.tomato.live.security.CustomUserDetails;
 import com.tomato.live.service.RiderService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -19,6 +20,14 @@ public class RiderController {
 
     public RiderController(RiderService riderService) {
         this.riderService = riderService;
+    }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "Get rider profile, online status, capacity, and active order count")
+    public ResponseEntity<Rider> getRiderProfile(
+            @PathVariable("id") String id,
+            @AuthenticationPrincipal CustomUserDetails user) {
+        return ResponseEntity.ok(riderService.getRiderProfile(id, user));
     }
 
     @PostMapping("/{id}/location")

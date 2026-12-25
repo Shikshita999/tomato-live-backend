@@ -24,6 +24,12 @@ CREATE TABLE IF NOT EXISTS customers (
 CREATE TABLE IF NOT EXISTS restaurants (
     id VARCHAR(64) PRIMARY KEY,
     name VARCHAR(150) NOT NULL,
+    cuisine VARCHAR(120) DEFAULT 'Multi-Cuisine',
+    rating DOUBLE NOT NULL DEFAULT 4.5,
+    price_for_two INT NOT NULL DEFAULT 400,
+    area_name VARCHAR(120) DEFAULT 'Bengaluru Central',
+    image_url VARCHAR(300),
+    demo_data BOOLEAN NOT NULL DEFAULT FALSE,
     latitude DOUBLE NOT NULL,
     longitude DOUBLE NOT NULL,
     avg_prep_minutes INT NOT NULL DEFAULT 15,
@@ -126,4 +132,20 @@ CREATE TABLE IF NOT EXISTS order_status_history (
     reason VARCHAR(255),
     changed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_history_order (order_id)
+);
+
+CREATE TABLE IF NOT EXISTS menu_items (
+    id VARCHAR(64) PRIMARY KEY,
+    restaurant_id VARCHAR(64) NOT NULL,
+    name VARCHAR(150) NOT NULL,
+    description VARCHAR(400),
+    category VARCHAR(64),
+    price DECIMAL(10, 2) NOT NULL,
+    rating DOUBLE NOT NULL DEFAULT 4.6,
+    veg BOOLEAN NOT NULL DEFAULT TRUE,
+    available BOOLEAN NOT NULL DEFAULT TRUE,
+    demo_data BOOLEAN NOT NULL DEFAULT FALSE,
+    image_url VARCHAR(300),
+    INDEX idx_menu_restaurant (restaurant_id),
+    CONSTRAINT fk_menu_restaurant FOREIGN KEY (restaurant_id) REFERENCES restaurants(id)
 );

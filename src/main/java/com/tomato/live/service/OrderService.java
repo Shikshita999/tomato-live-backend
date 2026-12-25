@@ -209,11 +209,27 @@ public class OrderService {
 
     @Transactional(readOnly = true)
     public List<OrderResponse> listOrders(CustomUserDetails user) {
-        if (user != null && user.getRole() == Role.CUSTOMER && user.getActorId() != null) {
-            return orderRepository.findByCustomerIdOrderByCreatedAtDesc(user.getActorId())
-                    .stream().map(this::toResponse).toList();
+        if (user != null && user.getActorId() != null) {
+            return switch (user.getRole()) {
+                case CUSTOMER -> orderRepository.findByCustomerIdOrderByCreatedAtDesc(user.getActorId())
+                        .stream().map(this::toResponse).toList();
+                case RESTAURANT -> orderRepository.findByRestaurantIdOrderByCreatedAtDesc(user.getActorId())
+                        .stream().map(this::toResponse).toList();
+                case RIDER -> orderRepository.findByRiderIdOrderByCreatedAtDesc(user.getActorId())
+                        .stream().map(this::toResponse).toList();
+                case ADMIN -> orderRepository.findAllByOrderByCreatedAtDesc()
+                        .stream().map(this::toResponse).toList();
+            };
         }
-        return orderRepository.findAll().stream().map(this::toResponse).toList();
+        return orderRepository.findAllByOrderByCreatedAtDesc().stream().map(this::toResponse).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<OrderStatusHistory> getOrderHistory(String orderId, CustomUserDetails user) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found: " + orderId));
+        enforceReadAuthorization(order, user);
+        return historyRepository.findByOrderIdOrderByChangedAtAsc(orderId);
     }
 
     private CreateOrderResult replayIdempotentResponse(IdempotencyRecord record, String requestHash) {

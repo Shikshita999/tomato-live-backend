@@ -65,11 +65,19 @@ app:
   eval:
     public-enabled: ${EVAL_PUBLIC_ENABLED:true}
 
+  seed:
+    enabled: ${DEMO_SEED_ENABLED:false}
+
 springdoc:
   api-docs:
     path: /v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+    display-request-duration: true
+    persist-authorization: true
+    doc-expansion: list
 
 management:
   endpoints:

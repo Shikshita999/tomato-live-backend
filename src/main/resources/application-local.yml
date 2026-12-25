@@ -21,3 +21,5 @@ spring:
 app:
   geo:
     mode: in-memory
+  seed:
+    enabled: true

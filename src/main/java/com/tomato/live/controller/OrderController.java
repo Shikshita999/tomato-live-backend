@@ -3,6 +3,7 @@ package com.tomato.live.controller;
 import com.tomato.live.dto.OrderDtos.CreateOrderRequest;
 import com.tomato.live.dto.OrderDtos.OrderResponse;
 import com.tomato.live.dto.OrderDtos.UpdateOrderStatusRequest;
+import com.tomato.live.entity.OrderStatusHistory;
 import com.tomato.live.security.CustomUserDetails;
 import com.tomato.live.service.OrderService;
 import com.tomato.live.service.OrderService.CreateOrderResult;
@@ -61,5 +62,13 @@ public class OrderController {
     @Operation(summary = "List orders visible to the authenticated user")
     public ResponseEntity<List<OrderResponse>> listOrders(@AuthenticationPrincipal CustomUserDetails user) {
         return ResponseEntity.ok(orderService.listOrders(user));
+    }
+
+    @GetMapping("/{id}/history")
+    @Operation(summary = "Get status transition history timeline for an order")
+    public ResponseEntity<List<OrderStatusHistory>> getOrderHistory(
+            @PathVariable("id") String id,
+            @AuthenticationPrincipal CustomUserDetails user) {
+        return ResponseEntity.ok(orderService.getOrderHistory(id, user));
     }
 }

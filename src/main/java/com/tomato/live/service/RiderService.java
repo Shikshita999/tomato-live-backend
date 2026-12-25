@@ -59,6 +59,13 @@ public class RiderService {
     }
 
     @Transactional(readOnly = true)
+    public Rider getRiderProfile(String riderId, CustomUserDetails user) {
+        enforceRiderAccess(riderId, user);
+        return riderRepository.findById(riderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Rider not found: " + riderId));
+    }
+
+    @Transactional(readOnly = true)
     public RiderOffersResponse getPendingOffers(String riderId, CustomUserDetails user) {
         enforceRiderAccess(riderId, user);
         if (!riderRepository.existsById(riderId)) {

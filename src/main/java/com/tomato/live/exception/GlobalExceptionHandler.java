@@ -1,6 +1,7 @@
 package com.tomato.live.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
 
+import java.io.IOException;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -60,13 +62,17 @@ public class GlobalExceptionHandler {
         return buildError(HttpStatus.CONFLICT, "DATA_CONFLICT", "Duplicate or conflicting resource state", request.getRequestURI(), null);
     }
 
-    @ExceptionHandler(AsyncRequestNotUsableException.class)
-    public void handleAsyncDisconnect(AsyncRequestNotUsableException ex) {
+    @ExceptionHandler({AsyncRequestNotUsableException.class, IOException.class})
+    public void handleAsyncDisconnect(Exception ex) {
         // Client closed SSE stream early; nothing to serialize.
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<Map<String, Object>> handleGeneric(Exception ex, HttpServletRequest request) {
+    public ResponseEntity<Map<String, Object>> handleGeneric(Exception ex, HttpServletRequest request, HttpServletResponse response) {
+        String contentType = response.getContentType();
+        if (contentType != null && contentType.contains("text/event-stream")) {
+            return null;
+        }
         return buildError(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", ex.getMessage(), request.getRequestURI(), null);
     }
 

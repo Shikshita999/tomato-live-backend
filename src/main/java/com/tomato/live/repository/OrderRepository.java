@@ -21,6 +21,12 @@ public interface OrderRepository extends JpaRepository<Order, String> {
 
     List<Order> findByCustomerIdOrderByCreatedAtDesc(String customerId);
 
+    List<Order> findByRestaurantIdOrderByCreatedAtDesc(String restaurantId);
+
+    List<Order> findByRiderIdOrderByCreatedAtDesc(String riderId);
+
+    List<Order> findAllByOrderByCreatedAtDesc();
+
     List<Order> findByStatusAndRiderIdIsNull(OrderStatus status);
 
     long countByStatusAndRiderIdIsNull(OrderStatus status);
